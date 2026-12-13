@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Dashboard captures (keep samples out of git unless curated)
+vision/captures/
+
+# Arduino / PlatformIO
+.pio/
+build/
+
+# Secrets — never commit Wi-Fi credentials
+firmware/**/secrets.h
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local submission drafts (not part of the public repo)
+_drafts/

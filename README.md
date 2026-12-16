@@ -9,7 +9,9 @@ A camera identifies each item and a rotating carousel drops it into the right co
 
 *Arbiter Hacks V1 · Theme Track: Rethinking Waste*
 
-<img src="docs/images/prototype-test-metal-plastic.jpg" width="49%" alt="SortDrop prototype sorting a metal can"> <img src="docs/images/prototype-test-paper.jpg" width="49%" alt="SortDrop prototype sorting paper">
+<img src="docs/images/sortdrop-demo.gif" width="80%" alt="SortDrop sorting a piece of paper: item placed, detected as paper on the dashboard, trapdoor drops it, item lands in the paper compartment">
+
+<sub>Real test: paper is placed → detected on the dashboard → carousel aligns and the trapdoor drops it → it ends up in the paper compartment.</sub>
 
 [Demo video](#demo) · [How it works](#how-it-works) · [Results](#results) · [Build it](#build-your-own) · [What's next](#roadmap)
 
@@ -56,6 +58,14 @@ A web dashboard shows:
 - manual controls.
 
 ## How it works
+
+<p align="center">
+  <img src="docs/images/prototype-bottle-on-trapdoor.jpg" width="32%" alt="A plastic bottle placed on the trapdoor under the camera">
+  <img src="docs/images/dashboard-plastic-detection.jpg" width="32%" alt="Dashboard detecting plastic with 85% confidence">
+  <img src="docs/images/compartments-after-sorting.jpg" width="32%" alt="The four compartments after sorting">
+</p>
+<p align="center"><sub>Item on the trapdoor under the camera · dashboard detection (yellow = calibrated drop zone, green = detection) · the four compartments after a test run</sub></p>
+
 
 ```mermaid
 flowchart LR
@@ -129,7 +139,7 @@ The physical prototype was tested end to end with real waste: detection, rotatio
 | Item | Detected as | Model confidence | Landed in correct bin? |
 |---|---|---|---|
 | Paper | Paper | 75% | ✅ |
-| Plastic bottle | Plastic | 99% | ✅ |
+| Plastic bottle | Plastic | 85–99% (across runs) | ✅ |
 | Metal can | Metal | 81% | ✅ |
 | Cardboard | Cardboard | ~30% | ❌ too low to trust |
 
@@ -232,6 +242,8 @@ Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
 ## Demo
 
 🎥 **Video:** *coming soon*
+
+Raw test clips (paper, metal and plastic) were recorded during development. The GIF at the top comes from one of them.
 
 ## License
 

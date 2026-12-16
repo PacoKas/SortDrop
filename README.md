@@ -241,9 +241,16 @@ Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
 
 ## Demo
 
-🎥 **Video:** *coming soon*
+🎥 **Demo video (2–3 min):** *coming soon*
 
-Raw test clips (paper, metal and plastic) were recorded during development. The GIF at the top comes from one of them.
+### Raw test recordings
+
+Unedited clips of the real prototype (no audio), recorded during testing. In these tests, classification is triggered manually from the dashboard so each step can be checked.
+
+| Clip | What you'll see |
+|---|---|
+| ▶️ [**Metal + plastic test**](docs/videos/test-metal-plastic.mp4) (1:12) | A can and a plastic bottle detected (*PLASTIC 85%* on the dashboard, 0:42), the carousel rotating (0:18), the trapdoor dropping each item, and the compartments opened at the end (1:01) |
+| ▶️ [**Paper test**](docs/videos/test-paper.mp4) (0:38) | Paper detected on the dashboard (0:05), dropped through the trapdoor (0:18), and shown inside its compartment (0:30) |
 
 ## License
 

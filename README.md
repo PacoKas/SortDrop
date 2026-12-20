@@ -7,8 +7,6 @@ A camera identifies each item and a rotating carousel drops it into the right co
 
 `Raspberry Pi 4` · `YOLO object detection` · `ESP32` · `PID position control` · `Wi-Fi`
 
-*Arbiter Hacks V1 · Theme Track: Rethinking Waste*
-
 | Plastic bottle | Paper | Metal can |
 |:---:|:---:|:---:|
 | <img src="docs/images/demo-plastic.gif" width="260" alt="SortDrop sorting a plastic bottle"> | <img src="docs/images/demo-paper.gif" width="260" alt="SortDrop sorting paper"> | <img src="docs/images/demo-metal.gif" width="260" alt="SortDrop sorting a metal can"> |

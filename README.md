@@ -13,6 +13,8 @@ A camera identifies each item and a rotating carousel drops it into the right co
 
 <sub>Clips from real tests of the prototype, sped up.</sub>
 
+▶️ **[Watch the demo video on YouTube (2:59)](https://youtu.be/Peb9KBTyWe8)**
+
 [Demo video](#demo) · [How it works](#how-it-works) · [Results](#results) · [Run it](#how-to-run-it) · [What's next](#whats-next)
 
 </div>
@@ -171,6 +173,10 @@ Full bill of materials: [`hardware/BOM.md`](hardware/BOM.md) · ESP32 wiring: [`
 
 <img src="hardware/motor-power-schematic.png" alt="Motor power wiring schematic" width="800">
 
+**Electronics, work in progress** (build photo, not the final wiring)
+
+<img src="docs/images/electronics-wip.jpg" alt="Work-in-progress electronics inside the bin base" width="600">
+
 | Part | Role |
 |---|---|
 | Raspberry Pi 4 | Runs the YOLO model and the web dashboard |
@@ -256,11 +262,13 @@ Planned improvements, in order of priority:
 
 ## Demo
 
-🎥 **Demo video (2–3 min):** *coming soon*
+🎥 **Demo video (2:59):** [watch on YouTube](https://youtu.be/Peb9KBTyWe8)
+
+[<img src="docs/images/video-thumbnail.jpg" width="560" alt="SortDrop demo video thumbnail">](https://youtu.be/Peb9KBTyWe8)
 
 ### Raw test recordings
 
-Unedited clips of the real prototype (no audio), recorded during testing. In these tests, classification is triggered manually from the dashboard so each step can be checked. GitHub can't preview video files this size, so the links download the MP4.
+Unedited clips of the real prototype (no audio), recorded during testing. In these tests, detection and the vote run automatically; the move is sent by hand from the dashboard on purpose, to stay in control while testing. GitHub can't preview video files this size, so the links download the MP4.
 
 | Clip | What you'll see |
 |---|---|

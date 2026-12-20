@@ -7,8 +7,6 @@ A camera identifies each item and a rotating carousel drops it into the right co
 
 `Raspberry Pi 4` · `YOLO object detection` · `ESP32` · `PID position control` · `Wi-Fi`
 
-*Arbiter Hacks V1 · Theme Track: Rethinking Waste*
-
 <img src="docs/images/sortdrop-demo.gif" width="80%" alt="SortDrop sorting a piece of paper: item placed, detected as paper on the dashboard, trapdoor drops it, item lands in the paper compartment">
 
 <sub>Real test: paper is placed → detected on the dashboard → carousel aligns and the trapdoor drops it → it ends up in the paper compartment.</sub>

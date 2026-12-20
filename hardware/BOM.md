@@ -22,4 +22,4 @@ the supply feeds only the Spark MAX and motor, and the ESP32, servo and encoder
 run from USB. A dedicated, correctly sized supply with a regulated logic rail is
 on the roadmap (custom PCB).
 
-Schematic: [`esp32-schematic.png`](esp32-schematic.png)
+Schematics: [`esp32-schematic.png`](esp32-schematic.png) (ESP32 control wiring) · [`motor-power-schematic.png`](motor-power-schematic.png) (12 V supply, Spark MAX and motor)

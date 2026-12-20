@@ -149,7 +149,7 @@ Baseline from the survey: **54%** of students don't sort correctly. A sorting bi
 
 ## Hardware
 
-Full bill of materials: [`hardware/BOM.md`](hardware/BOM.md) · ESP32 wiring: [`hardware/esp32-schematic.png`](hardware/esp32-schematic.png)
+Full bill of materials: [`hardware/BOM.md`](hardware/BOM.md) · ESP32 wiring: [`hardware/esp32-schematic.png`](hardware/esp32-schematic.png) · Motor power wiring: [`hardware/motor-power-schematic.png`](hardware/motor-power-schematic.png)
 
 | Part | Role |
 |---|---|
@@ -170,7 +170,7 @@ SortDrop/
 ├── firmware/
 │   └── esp32-carousel/  # ESP32: Wi-Fi endpoint, PID carousel control, servo trapdoor
 ├── model/               # Trained YOLO weights (.pt) + class list
-├── hardware/            # Bill of materials, schematic
+├── hardware/            # Bill of materials, schematics
 └── docs/                # Problem research, survey data, images
 ```
 

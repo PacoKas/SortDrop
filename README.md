@@ -97,7 +97,7 @@ flowchart LR
 | **Pi for vision, ESP32 for motion** | The neural network runs on hardware that can handle it. The real-time control loop runs on a microcontroller that never stalls on inference. |
 | **Wi-Fi link instead of USB serial** | The first version used USB serial, but the old power supply browned out under motor load and kept dropping the link. A wireless link isolated the two units electrically. |
 | **Background calibration** | The dashboard captures the empty opening so the model doesn't detect the lid or shadows as trash. |
-| **Drawer-style removable lid** | The lid slides in and out on rails like a drawer, so the electronics are reachable in seconds for maintenance. |
+| **Lift-off lid on guide rails** | The lid sits on vertical guide rails: it lifts straight up and drops back into place, so the electronics are reachable in seconds for maintenance. |
 | **Lift-out bin body** | The compartments come out easily, so changing the bags takes no tools. Cleaning staff can empty it like any other bin. |
 | **Glass dropped from the class list** | Clear glass was too hard to detect reliably. Plastic bottles have a much more recognizable shape. |
 

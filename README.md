@@ -151,6 +151,14 @@ Baseline from the survey: **54%** of students don't sort correctly. A sorting bi
 
 Full bill of materials: [`hardware/BOM.md`](hardware/BOM.md) · ESP32 wiring: [`hardware/esp32-schematic.png`](hardware/esp32-schematic.png) · Motor power wiring: [`hardware/motor-power-schematic.png`](hardware/motor-power-schematic.png)
 
+**ESP32 control wiring** (servo, Spark MAX signal, encoder)
+
+<img src="hardware/esp32-schematic.png" alt="ESP32 control wiring schematic" width="800">
+
+**Motor power wiring** (12 V supply, Spark MAX, Mini CIM)
+
+<img src="hardware/motor-power-schematic.png" alt="Motor power wiring schematic" width="800">
+
 | Part | Role |
 |---|---|
 | Raspberry Pi 4 | Runs the YOLO model and the web dashboard |
@@ -160,6 +168,7 @@ Full bill of materials: [`hardware/BOM.md`](hardware/BOM.md) · ESP32 wiring: [`
 | Mini CIM + 20:1 reduction | Rotates the carousel. More torque and finer position control. |
 | REV Through Bore Encoder | Absolute angle of the carousel (0–359°) |
 | ~10 kg·cm servo | Opens and closes the trapdoor |
+| 12 V, 500 W power supply | Powers only the Spark MAX and motor. The ESP32 runs from USB. |
 | Large plastic planter + wooden base | Body of the bin, with 4 compartments inside |
 
 ## Repository layout
@@ -221,6 +230,7 @@ Planned improvements, in order of priority:
 - [ ] **Better cardboard and lighting robustness.** More cardboard samples (the dashboard already captures them), brightness and glare augmentation, and an LED ring under a hood so sunlight stops mattering.
 - [ ] **Cycle time under 5 s.** Retune the PID and pick the shortest rotation direction.
 - [ ] **Single power design with a proper supply**, replacing the laptop-USB workaround.
+- [ ] **Inline fuse or breaker on the 12 V line.** Today the only protection is the fuse inside the power supply.
 - [ ] **Custom PCB** that combines the ESP32, servo and encoder headers, the motor-controller signal and power regulation on one board.
 - [ ] **Fill-level and item logging** per compartment, so the contamination and diverted-kg metrics are collected automatically.
 - [ ] **Campus pilot.** One unit in a high-traffic area (cafeteria) for two weeks, compared against a regular bin using the metrics above.

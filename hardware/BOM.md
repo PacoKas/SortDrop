@@ -9,7 +9,7 @@
 | 1 | Mini CIM motor + 20:1 reduction | Rotates the carousel |
 | 1 | REV Through Bore Encoder | Absolute angle (0–359°) via duty-cycle output |
 | 1 | Hobby servo, ~10 kg·cm (Steren) | Trapdoor |
-| 1 | 12 V power supply | Motor + Spark MAX only (logic powered separately) |
+| 1 | 12 V, 500 W power supply (internal fuse only) | Motor + Spark MAX only (logic powered separately) |
 | 1 | Large plastic planter | Bin body |
 | 1 | Wooden base | Holds the motor and keeps the bin stable |
 | — | Cardboard sheets | Compartment dividers and lid (prototype; to be replaced with a sturdier material) |

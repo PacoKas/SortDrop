@@ -1,0 +1,35 @@
+{
+  "run": "corregido_20261130_065942",
+  "names": {
+    "0": "PAPER",
+    "1": "CARDBOARD",
+    "2": "METAL",
+    "3": "PLASTIC"
+  },
+  "test": {
+    "metrics/precision(B)": 0.749981179159736,
+    "metrics/recall(B)": 0.6493858917552153,
+    "metrics/mAP50(B)": 0.7303819146226332,
+    "metrics/mAP50-95(B)": 0.5383234277832696,
+    "fitness": 0.5383234277832696
+  },
+  "test_map50_per_class": {
+    "PAPER": 0.7002480102637583,
+    "CARDBOARD": 0.5693812921931019,
+    "METAL": 0.8538190643256695,
+    "PLASTIC": 0.7980792917080035
+  },
+  "validation_ncnn": {
+    "metrics/precision(B)": 0.7635548178692865,
+    "metrics/recall(B)": 0.6002460300939132,
+    "metrics/mAP50(B)": 0.6874537042522835,
+    "metrics/mAP50-95(B)": 0.5259282592491278,
+    "fitness": 0.5259282592491278
+  },
+  "validation_ncnn_map50_per_class": {
+    "PAPER": 0.7753053156989937,
+    "CARDBOARD": 0.5728485984790755,
+    "METAL": 0.8531796196598813,
+    "PLASTIC": 0.5484812831711829
+  }
+}

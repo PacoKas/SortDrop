@@ -6,6 +6,7 @@ venv/
 
 # Dashboard captures (keep samples out of git unless curated)
 vision/captures/
+vision/pruebas_v2/
 
 # Arduino / PlatformIO
 .pio/
@@ -13,6 +14,8 @@ build/
 
 # Secrets — never commit Wi-Fi credentials
 firmware/**/secrets.h
+firmware/**/wifi_privado.h
+*.key
 
 # Editors / OS
 .vscode/

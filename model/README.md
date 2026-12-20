@@ -1,9 +1,33 @@
 # Model
 
-YOLO object detector trained on a public, pre-labeled waste image dataset and
-fine-tuned for four classes: `paper`, `cardboard`, `metal`, `plastic`.
+YOLOv8 nano object detector (Ultralytics 8.4), trained on a public, pre-labeled
+waste image dataset for four classes. Input size 320 × 320, trained for 100 epochs.
 
-## How reliable is each class?
+| File | What it is |
+|---|---|
+| `best.pt` | Trained weights (PyTorch) |
+| `best_ncnn_model/` | Same model exported to **NCNN**, used on the Raspberry Pi 4 for fast CPU inference (~120 ms per frame) |
+| `evaluation.json` | Final metrics on the test split and NCNN validation |
+| `training-results.csv` | Per-epoch losses and metrics from training |
+
+## Classes and compartments
+
+| Class id | Class | Compartment sent to the ESP32 | Carousel angle |
+|---|---|---|---|
+| 0 | `PAPER` | 1 | 0° |
+| 1 | `CARDBOARD` | 2 | 90° |
+| 2 | `METAL` | 3 | 180° |
+| 3 | `PLASTIC` | 4 | 270° |
+
+## Test-split metrics
+
+| | Paper | Cardboard | Metal | Plastic | **All** |
+|---|---|---|---|---|---|
+| mAP@50 | 0.70 | 0.57 | 0.85 | 0.80 | **0.73** |
+
+Precision 0.75 · Recall 0.65 · mAP@50-95 0.54
+
+## How reliable is each class on the real bin?
 
 | Class | In testing |
 |---|---|
@@ -19,3 +43,8 @@ campus, and they're also the classes the model handles best.
 
 Samples captured from the dashboard (especially cardboard, and paper in bright
 light) will be added to the dataset, together with brightness and glare augmentation.
+
+## License note
+
+The weights were produced with [Ultralytics](https://github.com/ultralytics/ultralytics),
+which is licensed under AGPL-3.0.

@@ -1,0 +1,5 @@
+ultralytics
+opencv-python
+numpy
+ncnn  # runs the exported model fast on the Raspberry Pi CPU
+pyserial  # only needed for the optional --serial (USB) mode

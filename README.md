@@ -57,10 +57,12 @@ One contaminated bag can get a whole batch rejected by the recycler, and the res
 
 A web dashboard shows:
 - the live camera feed with detection boxes and confidence,
-- the ESP32 status (`connected` / `idle` / `moving`),
-- background calibration,
+- the ESP32 status (ready / busy / fault / reconnecting),
+- drop-zone selection and background capture,
 - sample capture for growing the dataset,
-- manual controls.
+- a *Move bin* button that sends the confirmed item to its compartment.
+
+The dashboard is password-protected and works from a phone or laptop on the same network.
 
 ## How it works
 
@@ -71,14 +73,14 @@ Which part does what:
 ```mermaid
 flowchart LR
     subgraph Vision["Vision unit · Raspberry Pi 4"]
-        CAM["USB webcam"] -->|frames| YOLO["YOLO detector<br/>paper · cardboard · metal · plastic"]
+        CAM["USB webcam"] -->|frames| YOLO["YOLO detector (NCNN, 320 px)<br/>paper · cardboard · metal · plastic"]
         YOLO --> WEB["Web dashboard<br/>live preview · boxes · status<br/>background calibration"]
     end
 
-    WEB -->|"category (1–4)<br/>over Wi-Fi"| ESP
+    WEB -->|"category (1–4) over Wi-Fi<br/>HTTP + key + one-time nonce"| ESP
 
     subgraph Control["Control unit · ESP32"]
-        ESP["ESP32<br/>target angle + PID"] -->|PWM| SPARK["REV Spark MAX"]
+        ESP["ESP32<br/>target 0/90/180/270° + PID"] -->|PWM| SPARK["REV Spark MAX"]
         SPARK --> MOTOR["Mini CIM motor<br/>+ 20:1 gearbox"]
         MOTOR --> CAR["4-compartment<br/>carousel"]
         ENC["REV Through Bore<br/>Encoder (0–359°)"] -->|absolute angle| ESP
@@ -133,6 +135,16 @@ The physical prototype was tested end to end with real waste: detection, rotatio
 
 These are early results from a small test, reported as measured.
 
+### Model evaluation (held-out test split)
+
+Measured by Ultralytics on the test split of the training dataset (images the model never saw during training). Full numbers: [`model/evaluation.json`](model/evaluation.json).
+
+| | Paper | Cardboard | Metal | Plastic | **All** |
+|---|---|---|---|---|---|
+| mAP@50 | 0.70 | 0.57 | 0.85 | 0.80 | **0.73** |
+
+Overall precision **0.75**, recall **0.65**, mAP@50-95 **0.54**. Cardboard is the weakest class here too, matching what we saw on the real bin.
+
 ## How success is measured
 
 The goal is a cleaner recycling stream, not just a correct classification. Planned metrics for a campus pilot:
@@ -178,7 +190,7 @@ SortDrop/
 ├── vision/              # Raspberry Pi: YOLO inference + web dashboard
 ├── firmware/
 │   └── esp32-carousel/  # ESP32: Wi-Fi endpoint, PID carousel control, servo trapdoor
-├── model/               # Trained YOLO weights (.pt) + class list
+├── model/               # Trained YOLO weights (.pt + NCNN), metrics, training log
 ├── hardware/            # Bill of materials, schematics
 └── docs/                # Problem research, survey data, images
 ```
@@ -187,9 +199,16 @@ SortDrop/
 
 Step-by-step setup to rebuild and run SortDrop from this repository.
 
-> The `vision/` and `firmware/` source files are being added to this repository.
+### 1. Control unit (ESP32)
 
-### 1. Vision unit (Raspberry Pi 4)
+1. Install the [Arduino IDE](https://www.arduino.cc/en/software), the **esp32** board package (Espressif) and the **ESP32Servo** library.
+2. In `firmware/esp32-carousel/`, copy `wifi_privado.example.h` to `wifi_privado.h` and set your Wi-Fi name, password and a long random `WEB_KEY`.
+3. Open `firmware/esp32-carousel/esp32-carousel.ino`, select your ESP32 board and upload.
+4. On boot the carousel homes itself. The ESP32 then announces itself on the network as `ecotecnia-motor.local`, so no IP address needs to be configured.
+
+You can test the carousel without the Pi: open the serial monitor (115200 baud) and type `1`–`4`.
+
+### 2. Vision unit (Raspberry Pi 4)
 
 ```bash
 git clone https://github.com/PacoKas/SortDrop.git
@@ -198,27 +217,27 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Set the ESP32's IP address in the config, then start the dashboard:
+Save the same key you used for `WEB_KEY`:
 
 ```bash
-python app.py
+mkdir -p ~/.config/ecotecnia && nano ~/.config/ecotecnia/controller.key
 ```
 
-Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
+Start the detector with the dashboard and the Wi-Fi link to the ESP32:
 
-### 2. Control unit (ESP32)
+```bash
+python3 detector_v2.py --model ../model/best_ncnn_model --web --headless --motor-wifi
+```
 
-1. Install the [Arduino IDE](https://www.arduino.cc/en/software) and the ESP32 board package.
-2. Open `firmware/esp32-carousel/esp32-carousel.ino`.
-3. Set your Wi-Fi SSID and password.
-4. Flash the board.
-5. Note the IP address it prints on the serial monitor and enter it in the vision config.
+Open `http://<raspberry-pi-ip>:8765` from any device on the same network. The dashboard
+password is created on first run in `~/.config/ecotecnia/visor_password`.
 
-### 3. Calibrate
+### 3. Calibrate and sort
 
-1. With the opening empty, press **Calibrate background** in the dashboard.
-2. Check that each compartment's angle lines up under the trapdoor, and adjust the angles in the firmware if needed.
-3. Place an item and press **Classify**.
+1. Fix the camera, then press **1. Elegir zona** (choose zone) and drag a box around the drop opening.
+2. With the opening empty, press **2. Capturar fondo** (capture background).
+3. Place an item. When the class is confirmed, press **Mover bote** (move bin).
+4. Remove your hand. After 1.5 s with the zone empty, the bin accepts the next item.
 
 > ⚠️ **Power:** give the motor/Spark MAX its own supply. Sharing one weak supply between the motor and the logic caused brownouts in testing.
 
@@ -226,7 +245,7 @@ Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
 
 Planned improvements, in order of priority:
 
-- [ ] **Fully automatic trigger.** Detect when an item is placed and has stayed still, instead of pressing *Classify*.
+- [ ] **Fully automatic trigger.** Detect when an item is placed and has stayed still, instead of pressing *Move bin*.
 - [ ] **Better cardboard and lighting robustness.** More cardboard samples (the dashboard already captures them), brightness and glare augmentation, and an LED ring under a hood so sunlight stops mattering.
 - [ ] **Cycle time under 5 s.** Retune the PID and pick the shortest rotation direction.
 - [ ] **Single power design with a proper supply**, replacing the laptop-USB workaround.

@@ -9,11 +9,13 @@ A camera identifies each item and a rotating carousel drops it into the right co
 
 *Arbiter Hacks V1 · Theme Track: Rethinking Waste*
 
-<img src="docs/images/sortdrop-demo.gif" width="80%" alt="SortDrop sorting a piece of paper: item placed, detected as paper on the dashboard, trapdoor drops it, item lands in the paper compartment">
+| Plastic bottle | Paper | Metal can |
+|:---:|:---:|:---:|
+| <img src="docs/images/demo-plastic.gif" width="260" alt="SortDrop sorting a plastic bottle"> | <img src="docs/images/demo-paper.gif" width="260" alt="SortDrop sorting paper"> | <img src="docs/images/demo-metal.gif" width="260" alt="SortDrop sorting a metal can"> |
 
-<sub>Real test: paper is placed → detected on the dashboard → carousel aligns and the trapdoor drops it → it ends up in the paper compartment.</sub>
+<sub>Clips from real tests of the prototype, sped up.</sub>
 
-[Demo video](#demo) · [How it works](#how-it-works) · [Results](#results) · [Build it](#build-your-own) · [What's next](#roadmap)
+[Demo video](#demo) · [How it works](#how-it-works) · [Results](#results) · [Run it](#how-to-run-it) · [What's next](#whats-next)
 
 </div>
 
@@ -36,7 +38,7 @@ I surveyed **100 students** who eat and drink on campus:
 | Sort their waste correctly | **46%** |
 | **Do not** sort their waste correctly | **54%** |
 
-Of the 54 who don't, the #1 reason was **confusion about what goes where (33.3%)**. Lack of interest came next (24.1%), then bins that were too far, full or broken (22.2%), being in a hurry (14.8%) and the belief that "the truck mixes it all anyway" (5.6%). The full breakdown is in [`docs/problem.md`](docs/problem.md).
+Of the 54 who don't, the #1 reason was **confusion about what goes where (33.3%)**. Lack of interest came next (24.1%), then bins that were too far away, full, or broken (22.2%), being in a hurry (14.8%), and the belief that "the truck mixes it all anyway" (5.6%). The full breakdown is in [`docs/problem.md`](docs/problem.md), and the original response sheets are here (names redacted): [sheet 1](docs/images/survey-responses-1.png) · [sheet 2](docs/images/survey-responses-2.png) · [sheet 3](docs/images/survey-responses-3.png).
 
 One contaminated bag can get a whole batch rejected by the recycler, and the rest goes to landfill. Studies at other Mexican universities show the same pattern: at UABC Mexicali and UNAM, **over 65% of campus waste is recoverable but less than 15% actually gets recycled**, mostly because of mixing at the bin.
 
@@ -59,12 +61,12 @@ A web dashboard shows:
 
 ## How it works
 
-<p align="center">
-  <img src="docs/images/prototype-bottle-on-trapdoor.jpg" width="32%" alt="A plastic bottle placed on the trapdoor under the camera">
-  <img src="docs/images/dashboard-plastic-detection.jpg" width="32%" alt="Dashboard detecting plastic with 85% confidence">
-  <img src="docs/images/compartments-after-sorting.jpg" width="32%" alt="The four compartments after sorting">
-</p>
-<p align="center"><sub>Item on the trapdoor under the camera · dashboard detection (yellow = calibrated drop zone, green = detection) · the four compartments after a test run</sub></p>
+| 1. Drop it | 2. The AI recognizes it | 3. It lands in the right compartment |
+|:---:|:---:|:---:|
+| <img src="docs/images/prototype-bottle-on-trapdoor.jpg" width="280" alt="A plastic bottle placed on the trapdoor under the camera"> | <img src="docs/images/dashboard-plastic-detection.jpg" width="280" alt="Dashboard detecting plastic with 85% confidence"> | <img src="docs/images/compartments-after-sorting.jpg" width="280" alt="The four compartments inside the bin after sorting"> |
+| A plastic bottle sits on the trapdoor, right under the camera. | The dashboard shows what the camera sees. The AI draws a green box and labels the item **PLASTIC 85%**. | Inside the bin there are four compartments. Each item ended up in its own. |
+
+**The system at a glance**
 
 
 ```mermaid
@@ -86,27 +88,17 @@ flowchart LR
     end
 ```
 
-**Deposit sequence**
+**One cycle, step by step**
 
 ```mermaid
-sequenceDiagram
-    participant U as User
-    participant Pi as Raspberry Pi (YOLO)
-    participant E as ESP32
-    participant C as Carousel + encoder
-    participant S as Servo trapdoor
-    U->>Pi: Places item on the opening
-    Pi->>Pi: Detect + classify
-    Pi->>E: Category (e.g. 3 = metal)
-    E->>C: Rotate to target angle
-    loop PID until aligned
-        C-->>E: Encoder angle
-        E->>C: Motor correction
-    end
-    E->>S: Open
-    S-->>U: Item drops into its bin
-    E->>S: Close
-    E-->>Pi: Ready
+flowchart TD
+    A["1 · You drop an item on the trapdoor"] --> B["2 · The camera takes a picture<br/>and the AI decides: plastic"]
+    B --> C["3 · The Raspberry Pi tells the ESP32<br/>over Wi-Fi: go to plastic"]
+    C --> D["4 · The carousel turns until the plastic<br/>compartment is under the trapdoor"]
+    D --> E{"5 · Encoder check:<br/>are we exactly there?"}
+    E -- "Not yet: correct the motor (PID)" --> D
+    E -- "Yes" --> F["6 · The trapdoor opens<br/>and the item falls in"]
+    F --> G["7 · The trapdoor closes.<br/>Ready for the next item"]
 ```
 
 ### Design decisions
@@ -119,6 +111,8 @@ sequenceDiagram
 | **Pi for vision, ESP32 for motion** | The neural network runs on hardware that can handle it. The real-time control loop runs on a microcontroller that never stalls on inference. |
 | **Wi-Fi link instead of USB serial** | The first version used USB serial, but the old power supply browned out under motor load and kept dropping the link. A wireless link isolated the two units electrically. |
 | **Background calibration** | The dashboard captures the empty opening so the model doesn't detect the lid or shadows as trash. |
+| **Drawer-style removable lid** | The lid slides in and out on rails like a drawer, so the electronics are reachable in seconds for maintenance. |
+| **Lift-out bin body** | The compartments come out easily, so changing the bags takes no tools. Cleaning staff can empty it like any other bin. |
 | **Glass dropped from the class list** | Clear glass was too hard to detect reliably. Plastic bottles have a much more recognizable shape. |
 
 ### How it evolved
@@ -148,7 +142,7 @@ The physical prototype was tested end to end with real waste: detection, rotatio
   - Cardboard is under-represented in the training data.
   - Strong direct sunlight makes paper show up as a white glare.
 
-  Both are covered in the roadmap.
+  Both are covered in [What's next](#whats-next).
 - Confidence is the model's score for a single detection, not an accuracy rate. A proper accuracy benchmark is defined in [How success is measured](#how-success-is-measured).
 
 These are early results from a small test, reported as measured.
@@ -194,7 +188,11 @@ SortDrop/
 └── docs/                # Problem research, survey data, images
 ```
 
-## Build your own
+## How to run it
+
+Step-by-step setup to rebuild and run SortDrop from this repository.
+
+> The `vision/` and `firmware/` source files are being added to this repository.
 
 ### 1. Vision unit (Raspberry Pi 4)
 
@@ -229,7 +227,9 @@ Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
 
 > ⚠️ **Power:** give the motor/Spark MAX its own supply. Sharing one weak supply between the motor and the logic caused brownouts in testing.
 
-## Roadmap
+## What's next
+
+Planned improvements, in order of priority:
 
 - [ ] **Fully automatic trigger.** Detect when an item is placed and has stayed still, instead of pressing *Classify*.
 - [ ] **Better cardboard and lighting robustness.** More cardboard samples (the dashboard already captures them), brightness and glare augmentation, and an LED ring under a hood so sunlight stops mattering.
@@ -245,12 +245,12 @@ Open `http://<raspberry-pi-ip>:5000` from any device on the same network.
 
 ### Raw test recordings
 
-Unedited clips of the real prototype (no audio), recorded during testing. In these tests, classification is triggered manually from the dashboard so each step can be checked.
+Unedited clips of the real prototype (no audio), recorded during testing. In these tests, classification is triggered manually from the dashboard so each step can be checked. GitHub can't preview video files this size, so the links download the MP4.
 
 | Clip | What you'll see |
 |---|---|
-| ▶️ [**Metal + plastic test**](docs/videos/test-metal-plastic.mp4) (1:12) | A can and a plastic bottle detected (*PLASTIC 85%* on the dashboard, 0:42), the carousel rotating (0:18), the trapdoor dropping each item, and the compartments opened at the end (1:01) |
-| ▶️ [**Paper test**](docs/videos/test-paper.mp4) (0:38) | Paper detected on the dashboard (0:05), dropped through the trapdoor (0:18), and shown inside its compartment (0:30) |
+| ▶️ [**Metal + plastic test**](https://github.com/PacoKas/SortDrop/raw/main/docs/videos/test-metal-plastic.mp4) (1:12) | A can and a plastic bottle detected (*PLASTIC 85%* on the dashboard, 0:42), the carousel rotating (0:18), the trapdoor dropping each item, and the compartments opened at the end (1:01) |
+| ▶️ [**Paper test**](https://github.com/PacoKas/SortDrop/raw/main/docs/videos/test-paper.mp4) (0:38) | Paper detected on the dashboard (0:05), dropped through the trapdoor (0:18), and shown inside its compartment (0:30) |
 
 ## License
 

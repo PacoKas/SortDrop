@@ -44,6 +44,11 @@ One contaminated bag can get a whole batch rejected by the recycler, and the res
 
 ## What it does
 
+| 1. Drop it | 2. The AI recognizes it | 3. It lands in the right compartment |
+|:---:|:---:|:---:|
+| <img src="docs/images/prototype-bottle-on-trapdoor.jpg" width="280" alt="A plastic bottle placed on the trapdoor under the camera"> | <img src="docs/images/dashboard-plastic-detection.jpg" width="280" alt="Dashboard detecting plastic with 85% confidence"> | <img src="docs/images/compartments-after-sorting.jpg" width="280" alt="The four compartments inside the bin after sorting"> |
+| A plastic bottle sits on the trapdoor, right under the camera. | The dashboard shows what the camera sees. The AI draws a green box and labels the item **PLASTIC 85%**. | Inside the bin there are four compartments. Each item ended up in its own. |
+
 1. You place an item on the opening at the top of the bin.
 2. A camera sees it, and a YOLO model running on a Raspberry Pi 4 classifies it as **paper, cardboard, metal or plastic**.
 3. The category is sent over Wi-Fi to an ESP32. The ESP32 rotates a 4-compartment carousel under the lid and uses a closed-loop PID controller with an absolute encoder to stop at the right angle.
@@ -59,12 +64,8 @@ A web dashboard shows:
 
 ## How it works
 
-| 1. Drop it | 2. The AI recognizes it | 3. It lands in the right compartment |
-|:---:|:---:|:---:|
-| <img src="docs/images/prototype-bottle-on-trapdoor.jpg" width="280" alt="A plastic bottle placed on the trapdoor under the camera"> | <img src="docs/images/dashboard-plastic-detection.jpg" width="280" alt="Dashboard detecting plastic with 85% confidence"> | <img src="docs/images/compartments-after-sorting.jpg" width="280" alt="The four compartments inside the bin after sorting"> |
-| A plastic bottle sits on the trapdoor, right under the camera. | The dashboard shows what the camera sees. The AI draws a green box and labels the item **PLASTIC 85%**. | Inside the bin there are four compartments. Each item ended up in its own. |
+Which part does what:
 
-**The system at a glance**
 
 
 ```mermaid
@@ -84,19 +85,6 @@ flowchart LR
         CAR -.-> ENC
         ESP -->|"PWM (only when aligned)"| SERVO["Servo"] --> LID["Trapdoor"]
     end
-```
-
-**One cycle, step by step**
-
-```mermaid
-flowchart TD
-    A["1 · You drop an item on the trapdoor"] --> B["2 · The camera takes a picture<br/>and the AI decides: plastic"]
-    B --> C["3 · The Raspberry Pi tells the ESP32<br/>over Wi-Fi: go to plastic"]
-    C --> D["4 · The carousel turns until the plastic<br/>compartment is under the trapdoor"]
-    D --> E{"5 · Encoder check:<br/>are we exactly there?"}
-    E -- "Not yet: correct the motor (PID)" --> D
-    E -- "Yes" --> F["6 · The trapdoor opens<br/>and the item falls in"]
-    F --> G["7 · The trapdoor closes.<br/>Ready for the next item"]
 ```
 
 ### Design decisions

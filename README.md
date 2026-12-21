@@ -40,7 +40,7 @@ I surveyed **100 students** who eat and drink on campus:
 
 Of the 54 who don't, the #1 reason was **confusion about what goes where (33.3%)**. Lack of interest came next (24.1%), then bins that were too far away, full, or broken (22.2%), being in a hurry (14.8%), and the belief that "the truck mixes it all anyway" (5.6%). The full breakdown is in [`docs/problem.md`](docs/problem.md), and the original response sheets are here (names redacted): [sheet 1](docs/images/survey-responses-1.png) · [sheet 2](docs/images/survey-responses-2.png) · [sheet 3](docs/images/survey-responses-3.png).
 
-One contaminated bag can get a whole batch rejected by the recycler, and the rest goes to landfill. Studies at other Mexican universities show the same pattern: at UABC Mexicali and UNAM, **over 65% of campus waste is recoverable but less than 15% actually gets recycled**, mostly because of mixing at the bin.
+One contaminated bag can get a whole batch rejected by the recycler, and the rest goes to landfill. Studies at other Mexican universities show the same pattern. At UABC Mexicali, **over 65% of campus waste was found to be recoverable, but less than 15% actually got recycled**, mostly because of mixing at the bin. UNAM also reports recycling less than 15% of its campus waste.
 
 **The idea:** more signage and campaigns don't fix confusion and hurry. So **take the sorting decision away from the user** and let the bin make it.
 
@@ -53,7 +53,7 @@ One contaminated bag can get a whole batch rejected by the recycler, and the res
 
 1. You place an item on the opening at the top of the bin.
 2. A camera sees it, and a YOLO model running on a Raspberry Pi 4 classifies it as **paper, cardboard, metal or plastic**.
-3. The category is sent over Wi-Fi to an ESP32. The ESP32 rotates a 4-compartment carousel under the lid and uses a closed-loop PID controller with an absolute encoder to stop at the right angle.
+3. The category is sent over Wi-Fi to an ESP32 (in these tests, after one button press on the dashboard to confirm; see [Results](#results)). The ESP32 rotates a 4-compartment carousel under the lid and uses a closed-loop PID controller with an absolute encoder to stop at the right angle.
 4. Only once the carousel is aligned does a servo open the trapdoor, and the item drops into its compartment.
 5. The trapdoor closes and the bin is ready for the next item.
 
@@ -96,8 +96,8 @@ flowchart LR
 | Decision | Why |
 |---|---|
 | **Rotate the bins, not the item.** One trapdoor and a carousel underneath it. | A single drop point is simpler and more reliable than chutes or sorting arms. Only one actuator touches the waste. |
-| **Absolute encoder + PID** instead of timed rotation | The carousel's load changes as compartments fill up. Closed-loop control still lands at the right angle, and the absolute encoder knows where it is after a power cycle. |
-| **Trapdoor interlock** | The servo only opens once the carousel reports it is aligned, so an item can never fall between compartments. |
+| **Absolute encoder + PID** instead of timed rotation | The carousel's load changes as compartments fill up. Closed-loop control still lands at the right angle, and the absolute encoder always reports the real angle. On power-up the carousel does one full checked turn, then goes to compartment 1. |
+| **Trapdoor interlock** | The servo only opens after the carousel has held within ±1° of the target for 1 s, so the item drops into the compartment, not between two. |
 | **Pi for vision, ESP32 for motion** | The neural network runs on hardware that can handle it. The real-time control loop runs on a microcontroller that never stalls on inference. |
 | **Wi-Fi link instead of USB serial** | The first version used USB serial, but the old power supply browned out under motor load and kept dropping the link. A wireless link isolated the two units electrically. |
 | **Background calibration** | The dashboard captures the empty opening so the model doesn't detect the lid or shadows as trash. |
@@ -133,6 +133,7 @@ The physical prototype was tested end to end with real waste: detection, rotatio
   - Strong direct sunlight makes paper show up as a white glare.
 
   Both are covered in [What's next](#whats-next).
+- **Paper helper:** besides YOLO, `vision/paper_reference.py` compares each frame with a few saved photos of a paper sample (SIFT feature matching). If it matches, it overrides the YOLO class and the dashboard shows *PAPER (muestra)*. The sample photos are not included in this repo, so on a fresh clone this helper simply does nothing. The paper result in the table above came from YOLO (*PAPER 75%*).
 - Confidence is the model's score for a single detection, not an accuracy rate. A proper accuracy benchmark is defined in [How success is measured](#how-success-is-measured).
 
 These are early results from a small test, reported as measured.
@@ -147,6 +148,12 @@ Measured by Ultralytics on the test split of the training dataset (images the mo
 
 Overall precision **0.75**, recall **0.65**, mAP@50-95 **0.54**. Cardboard is the weakest class here too, matching what we saw on the real bin.
 
+The Pi runs the **NCNN export** of the same model. On the validation split it scores a bit lower, mainly on plastic:
+
+| | Paper | Cardboard | Metal | Plastic | **All** |
+|---|---|---|---|---|---|
+| mAP@50 (NCNN, validation) | 0.78 | 0.57 | 0.85 | 0.55 | **0.69** |
+
 ## How success is measured
 
 The goal is a cleaner recycling stream, not just a correct classification. Planned metrics for a campus pilot:
@@ -159,7 +166,7 @@ The goal is a cleaner recycling stream, not just a correct classification. Plann
 | **Diverted material** | kg/week of clean paper, cardboard, metal and plastic delivered to the recycler | Tracked weekly |
 | **Reliability** | Consecutive cycles without a fault | Tracked |
 
-Baseline from the survey: **54%** of students don't sort correctly. A sorting bin removes the human decision from the loop entirely.
+Baseline from the survey: **54%** of students don't sort correctly. With SortDrop the user no longer decides the category. In the current prototype one button press confirms the move, and making that step automatic is next.
 
 ## Hardware
 

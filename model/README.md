@@ -31,13 +31,16 @@ Precision 0.75 · Recall 0.65 · mAP@50-95 0.54
 
 | Class | In testing |
 |---|---|
-| **Metal** (soda cans) | Very reliable: detected correctly almost every time |
-| **Plastic** (plastic bottles) | Very reliable: detected correctly almost every time (85–99% confidence) |
+| **Metal** (soda cans) | Detected correctly in our tests on the bin |
+| **Plastic** (plastic bottles) | Detected correctly in our tests on the bin (85–99% confidence) |
 | **Paper** | Works in normal light (~75% confidence). Fails under strong direct sunlight, because the paper turns into a white glare |
 | **Cardboard** | Not reliable yet (~30% confidence). It's under-represented in the training data |
 
-Soda cans and plastic bottles are the most common recyclables thrown away on
-campus, and they're also the classes the model handles best.
+In our observation, soda cans and plastic bottles are among the most common
+recyclables thrown away on campus, and they're also the classes the model handles best.
+These are results from a small number of tests, not a formal benchmark. On the NCNN
+export that runs on the Pi, plastic scores lower on the validation split (mAP@50 0.55,
+see `evaluation.json`).
 
 ## Next training round
 

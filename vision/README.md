@@ -20,7 +20,8 @@ the chosen compartment to the ESP32 over Wi-Fi.
    pixels that changed inside that zone are analysed, so the lid and shadows are ignored.
 2. **Detect.** When something appears, the crop goes through YOLO. Boxes that are too
    small, too large or not backed by real change in the image are discarded.
-   `paper_reference.py` also checks every frame for known paper samples.
+   `paper_reference.py` also checks every frame for known paper samples (saved in
+   `vision/pruebas_v2/`, which is not included in the repo, so this step is skipped on a fresh clone).
 3. **Confirm.** A class is confirmed only after at least 3 detections over 1 s or more,
    with at least 75% of recent detections agreeing.
 4. **Move.** The user presses *Move bin*. The class becomes a digit 1–4, sent once to
@@ -33,5 +34,10 @@ Every request carries a shared key (`~/.config/ecotecnia/controller.key`, same v
 `WEB_KEY` in the firmware). Each `/move` must also include the latest nonce from
 `/status`, and the ESP32 renews it after every request, so a repeated or late command
 is rejected instead of moving the bin twice.
+
+> **Note:** the firmware also has an ESP-NOW radio receiver, left over from an early
+> two-board test. It accepts move commands 1–4 **without** the key or nonce, from any
+> ESP32 in range that sends the right packet. It should be disabled before using the bin
+> in a public space. The HTTP link above is the one the Pi uses.
 
 Setup instructions: see the [main README](../README.md#how-to-run-it).

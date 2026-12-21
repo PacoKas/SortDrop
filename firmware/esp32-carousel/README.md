@@ -9,7 +9,7 @@
 
 ## How it works
 
-1. **Startup.** The carousel turns to its home position and enters `IDLE` (dashboard: *LISTO*).
+1. **Startup.** The carousel does one full checked turn, goes to 0° (compartment 1) and enters `IDLE` (dashboard: *LISTO*).
 2. **Command.** A move request with a valid key and nonce sets the target angle:
    compartment 1–4 → **0°, 90°, 180°, 270°**.
 3. **PID.** The REV Through Bore Encoder's absolute (duty-cycle) signal is timed by the
@@ -24,6 +24,10 @@ Pins: servo **GPIO4**, Spark MAX PWM **GPIO26**, encoder **GPIO27**.
 Wiring: [`hardware/esp32-schematic.png`](../../hardware/esp32-schematic.png)
 
 The firmware also accepts `1`–`4` over the USB serial monitor (115200 baud), useful for testing without the Pi.
+
+**ESP-NOW (test leftover):** the firmware also starts an ESP-NOW broadcast receiver from an
+early two-board test. It accepts moves 1–4 without the key or nonce, so it should be
+disabled before the bin is used in a public space.
 
 ## Build
 

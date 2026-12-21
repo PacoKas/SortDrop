@@ -38,7 +38,7 @@ Reasons given by the 54 "No" answers:
 | <img src="images/survey-responses-1.png" width="250" alt="Survey response sheet 1"> | <img src="images/survey-responses-2.png" width="250" alt="Survey response sheet 2"> | <img src="images/survey-responses-3.png" width="250" alt="Survey response sheet 3"> |
 
 **Takeaway:** the top reasons (confusion and hurry) can't be fixed with more
-signage. SortDrop removes the decision from the user: you just drop the item.
+signage. SortDrop takes the sorting decision away from the user: the bin decides the category.
 
 ## Who is affected
 
